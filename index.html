@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bluetooth Link Share</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+    button, input {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>📲 Bluetooth Link Sender</h2>
+
+<button onclick="connect()">🔗 Connect Bluetooth</button><br>
+
+<input id="link" placeholder="https://example.com">
+<button onclick="sendLink()">📤 Send Link</button>
+
+<p id="status">Not connected</p>
+
+<script>
+let device, characteristic;
+
+async function connect() {
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['battery_service']
+    });
+
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService('battery_service');
+    characteristic = await service.getCharacteristic('battery_level');
+
+    document.getElementById("status").innerText = "✅ Connected to " + device.name;
+  } catch (e) {
+    alert("Bluetooth error: " + e);
+  }
+}
+
+async function sendLink() {
+  if (!characteristic) return alert("पहले Bluetooth connect करो!");
+
+  const link = document.getElementById("link").value;
+  const encoder = new TextEncoder();
+  await characteristic.writeValue(encoder.encode(link));
+  alert("📤 Link भेज दिया गया!");
+}
+</script>
+
+</body>
+</html>
